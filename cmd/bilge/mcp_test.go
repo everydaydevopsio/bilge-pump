@@ -65,6 +65,31 @@ func TestMCPStdioLifecycleAndTools(t *testing.T) {
 	}
 }
 
+func TestMCPToolCallAcceptsMetadata(t *testing.T) {
+	input := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"bilge_list_targets","arguments":{},"_meta":{"progressToken":"probe"}}}`,
+	}, "\n") + "\n"
+	var output bytes.Buffer
+	called := false
+	if err := serveMCP(strings.NewReader(input), &output, func(_ context.Context, name string, args json.RawMessage) mcpToolOutput {
+		called = true
+		if name != "bilge_list_targets" || string(args) != "{}" {
+			t.Fatalf("unexpected tool call: %s %s", name, args)
+		}
+		return mcpToolOutput{Text: "ok"}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !called {
+		t.Fatal("tool call with MCP metadata was rejected")
+	}
+	lines := strings.Split(strings.TrimSpace(output.String()), "\n")
+	if len(lines) != 2 || strings.Contains(lines[1], `"error"`) {
+		t.Fatalf("unexpected MCP response: %s", output.String())
+	}
+}
+
 func TestMCPTaskPlanRequiresCleanIntentAndValidScope(t *testing.T) {
 	tests := []struct {
 		name  string

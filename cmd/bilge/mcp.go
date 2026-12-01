@@ -100,6 +100,7 @@ func serveMCP(in io.Reader, out io.Writer, execute mcpExecutor) error {
 			var params struct {
 				Name      string          `json:"name"`
 				Arguments json.RawMessage `json:"arguments"`
+				Meta      json.RawMessage `json:"_meta"`
 			}
 			if err := decodeMCPObject(request.Params, &params); err != nil || params.Name == "" {
 				response.Error = &mcpError{Code: -32602, Message: "tools/call requires a tool name and object arguments"}

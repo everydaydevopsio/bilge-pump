@@ -43,6 +43,7 @@ def main():
             assert {"bilge_scan", "bilge_clean", "bilge_list_targets"} <= names, names
             targets = request(process, 3, "tools/call", {
                 "name": "bilge_list_targets", "arguments": {},
+                "_meta": {"progressToken": "smoke-test"},
             })
             assert "npm" in targets["content"][0]["text"], targets
             scan = request(process, 4, "tools/call", {
